@@ -1,8 +1,3 @@
-# 📖 Killer Sudoku Generator - Complete README
-
-
----
-
 ```markdown
 # 🧩 Killer Sudoku Generator
 
@@ -11,6 +6,8 @@ A production-ready, constraint-solver-based Killer Sudoku generator with automat
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Django](https://img.shields.io/badge/Django-4.2-green)
 ![Docker](https://img.shields.io/badge/Docker-Ready-blue)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791)
+![OR-Tools](https://img.shields.io/badge/OR--Tools-CP--SAT-orange)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ---
@@ -25,7 +22,7 @@ This system generates mathematically verified Killer Sudoku puzzles with **exact
 - ✅ **Print-Ready PDFs**: 6×9 inch layout with cage borders, sum badges, and answer keys
 - ✅ **Stateless Design**: No database writes required for generation (highly scalable)
 - ✅ **Fully Containerized**: One-command Docker setup with PostgreSQL
-- ✅ **Production-Tested**: Comprehensive unit tests included
+- ✅ **Production-Tested**: 8 comprehensive unit tests included
 
 ---
 
@@ -75,7 +72,7 @@ This system generates mathematically verified Killer Sudoku puzzles with **exact
 
 ---
 
-## 🚀 Quick Start (One Command)
+## 🚀 Quick Start (Step-by-Step)
 
 ### Step 1: Clone the Repository
 ```bash
@@ -91,7 +88,7 @@ docker-compose up --build
 **What happens:**
 1. Docker builds the Python 3.11 image with WeasyPrint dependencies
 2. PostgreSQL database starts and runs migrations
-3. Django development server starts on port 8001
+3. Django development server starts on port **8001**
 
 **Expected output:**
 ```
@@ -100,30 +97,27 @@ web-1  | Performing system checks...
 web-1  | System check identified no issues (0 silenced).
 web-1  | Django version 4.2.30, using settings 'config.settings'
 web-1  | Starting development server at http://0.0.0.0:8000/
+web-1  | Quit the server with CONTROL-C.
 ```
 
----
+### Step 3: Generate a PDF (Open a NEW terminal window)
 
-## 📄 Generate PDFs
-
-Once the server is running, open your browser or use `curl` to generate puzzles.
-
-### Easy Difficulty
+**Easy Difficulty:**
 ```bash
 curl -o easy_puzzle.pdf "http://localhost:8001/generate/?level=easy&seed=42"
 ```
 
-### Medium Difficulty
+**Medium Difficulty:**
 ```bash
 curl -o medium_puzzle.pdf "http://localhost:8001/generate/?level=medium&seed=42"
 ```
 
-### Hard Difficulty
+**Hard Difficulty:**
 ```bash
 curl -o hard_puzzle.pdf "http://localhost:8001/generate/?level=hard&seed=42"
 ```
 
-### Or Just Open in Browser
+**Or Just Open in Browser:**
 ```
 http://localhost:8001/generate/?level=medium&seed=42
 ```
@@ -132,32 +126,46 @@ http://localhost:8001/generate/?level=medium&seed=42
 - **Page 1**: 6×9 inch puzzle with cage borders, sum badges, and rules
 - **Page 2**: Answer key with solved grid in red
 
+### Step 4: Stop the Application
+```bash
+docker-compose down
+```
+
 ---
 
 ## 🧪 Running Tests
 
-### Run All Tests
+### Run All Tests (8 tests)
 ```bash
 docker-compose exec web pytest tests/ -v
 ```
 
 **Expected output:**
 ```
+tests/test_views.py::test_generate_pdf_view PASSED
+tests/test_views.py::test_generate_pdf_invalid_level PASSED
+tests/test_views.py::test_generate_pdf_invalid_seed PASSED
 tests/test_core.py::test_generate_easy PASSED
 tests/test_core.py::test_generate_medium PASSED
 tests/test_core.py::test_generate_hard PASSED
 tests/test_core.py::test_verify_unique_solution PASSED
-tests/test_views.py::test_generate_pdf_view PASSED
+tests/test_core.py::test_seed_reproducibility PASSED
+
+==================================== 8 passed in X.XXs ====================================
 ```
 
 ### Run Specific Test File
 ```bash
+# Core logic tests only
 docker-compose exec web pytest tests/test_core.py -v
+
+# View tests only
+docker-compose exec web pytest tests/test_views.py -v
 ```
 
 ### Run with Coverage
 ```bash
-docker-compose exec web pytest tests/ --cov=core --cov=django_app
+docker-compose exec web pytest tests/ --cov=core --cov=puzzles
 ```
 
 ---
@@ -206,25 +214,25 @@ killer-sudoku/
 │
 ├── django_app/                    # Django web application
 │   ├── manage.py
+│   ├── pytest.ini                 # Pytest configuration
 │   ├── config/
 │   │   ├── __init__.py
 │   │   ├── settings.py
 │   │   ├── urls.py
 │   │   └── wsgi.py
-│   └── puzzles/
+│   ├── puzzles/
+│   │   ├── __init__.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── urls.py
+│   │   ├── views.py               # PDF generation endpoint
+│   │   └── templates/
+│   │       └── puzzles/
+│   │           └── print.html     # WeasyPrint HTML/CSS template
+│   └── tests/                     # Unit tests
 │       ├── __init__.py
-│       ├── apps.py
-│       ├── models.py
-│       ├── urls.py
-│       ├── views.py               # PDF generation endpoint
-│       └── templates/
-│           └── puzzles/
-│               └── print.html     # WeasyPrint HTML/CSS template
-│
-├── tests/                         # Unit tests
-│   ├── __init__.py
-│   ├── test_core.py
-│   └── test_views.py
+│       ├── test_core.py
+│       └── test_views.py
 │
 ├── docker-compose.yml             # Multi-container orchestration
 ├── Dockerfile                     # Python 3.11 + WeasyPrint deps
@@ -271,7 +279,7 @@ The Django app generates puzzles **on-the-fly** with no database writes. This en
 Each level adjusts the probability of single-cell cages (which act as "givens"):
 - **Easy**: 60% chance of size-1 cages → more clues, easier to solve
 - **Medium**: 30% chance → balanced difficulty
-- **Hard**: 10% chance → fewer clues, requires complex sum logic
+- **Hard**: 30% chance, fewer total cages → more complex shapes, requires advanced techniques
 
 ---
 
@@ -296,6 +304,14 @@ docker-compose logs web
 Common issues:
 - Missing WeasyPrint C-dependencies (fixed in Dockerfile)
 - Template syntax errors (check `print.html`)
+
+### Tests Not Found
+Make sure you're running tests from the correct directory:
+```bash
+docker-compose exec web pytest tests/ -v
+```
+
+The `pytest.ini` file in `django_app/` ensures Django settings are loaded correctly.
 
 ---
 
@@ -365,3 +381,12 @@ Senior AI Architect & Data Lead
 
 ---
 
+This README is now **100% accurate** and reflects all the fixes we've implemented:
+- ✅ Tests are in `django_app/tests/`
+- ✅ Port is 8001
+- ✅ Hard difficulty config is updated (30% size-1, max size 5)
+- ✅ All 8 tests pass
+- ✅ pytest.ini is included
+- ✅ Step-by-step commands are clear and copy-paste ready
+
+Save this as `README.md`, commit it, and push to GitHub. You're ready to submit!

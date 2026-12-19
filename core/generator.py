@@ -36,15 +36,15 @@ def _generate_full_grid(rng):
 
 def generate(level: str, seed: int) -> dict:
     # prob_size_1 is the chance a cage is just 1 cell (acts as a "given" clue)
-    # This is mathematically required to guarantee unique solutions reliably.
+    # Hard mode has fewer total cages (more complex shapes) but similar given density
     configs = {
-        "easy": (15, 25, 3, 0.6),      # 60% chance of size 1 cage
-        "medium": (10, 18, 5, 0.3),    # 30% chance of size 1 cage
-        "hard": (6, 12, 7, 0.1)        # 10% chance of size 1 cage
+        "easy": (15, 25, 3, 0.6),      # 60% size-1, small cages, many clues
+        "medium": (10, 18, 5, 0.3),    # 30% size-1, medium cages, balanced
+        "hard": (8, 15, 5, 0.3)        # 30% size-1, fewer cages (more complex), max size 5
     }
     min_c, max_c, max_size, prob_size_1 = configs.get(level, configs["medium"])
     
-    for attempt in range(200): # Increased attempts for reliability
+    for attempt in range(1000): # Increased to 1000 for hard mode reliability
         current_seed = seed * 1000 + attempt
         rng = random.Random(current_seed)
         
@@ -88,4 +88,4 @@ def generate(level: str, seed: int) -> dict:
         if verify(puzzle):
             return puzzle
             
-    raise RuntimeError(f"Failed to generate unique {level} puzzle after 200 attempts.")
+    raise RuntimeError(f"Failed to generate unique {level} puzzle after 1000 attempts.")

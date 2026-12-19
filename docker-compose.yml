@@ -16,7 +16,7 @@ services:
   web:
     build: .
     ports:
-      - "8001:8000"   # <-- CHANGED: Host port is now 8001, container port remains 8000
+      - "8001:8000"
     environment:
       POSTGRES_DB: sudoku
       POSTGRES_USER: sudoku_user

@@ -1,0 +1,14 @@
+{
+    "python.analysis.extraPaths": [
+        "./core",
+        "./django_app"
+    ],
+    "python.analysis.ignore": [
+        "ortools",
+        "weasyprint",
+        "pytest"
+    ],
+    "python.linting.pylintArgs": [
+        "--ignore=ortools,weasyprint"
+    ]
+}
